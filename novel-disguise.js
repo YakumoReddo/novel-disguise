@@ -3121,6 +3121,48 @@
     function ciweimao_com() {
         excelUnsupported();
 
+        function hideCiweimaoFreeChapterImages() {
+            if (!config.hideImage) {
+                return;
+            }
+
+            $("#J_BookRead p.chapter > img").each(function () {
+                const $img = $(this);
+                const imgSrc = $img.attr('src');
+                if (!imgSrc) {
+                    return;
+                }
+
+                const $link = $('<a class="disguised-link ciweimao-chapter-img-indicator" href="#"></a>')
+                    .attr('data-src', imgSrc)
+                    .text($img.attr('alt') || '点击显示图片');
+
+                $link.on('click', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    showCiweimaoFreeChapterImage($(this).attr('data-src'));
+                });
+
+                $img.replaceWith($link);
+            });
+        }
+
+        function showCiweimaoFreeChapterImage(src) {
+            const $newImg = $('<img>').attr('src', src);
+            const $modal = showModal($newImg);
+            $modal.find("img").css({
+                "max-width": "80vw",
+                "max-height": "80vh"
+            });
+
+            $(document).off('click.ciweimaoChapterImagePreview');
+            setTimeout(function () {
+                $(document).one('click.ciweimaoChapterImagePreview', function () {
+                    $modal.remove();
+                });
+            }, 0);
+        }
+
         addGlobalStyle(`
             #footer-content > p {
                 display: flex;
@@ -3163,6 +3205,7 @@
             $("#J_BookRead_WaterMark").remove();
             $("#J_BookRead p span, #J_BookRead p i").remove();
             $("#J_ImgRead i").remove();
+            hideCiweimaoFreeChapterImages();
             setWordContent($("#J_BookRead"));
             setWordContent($("#J_ImgRead"));
             setWordContent($(".book-read-page"));
